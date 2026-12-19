@@ -1,4 +1,4 @@
-# commodoreOnline! User’s Manual
+# commodoreOnline! • A Commodore 64 User’s Manual
 
 With your Commodore 64, a suitable modem and a bulletin board address, you can read the club notices without leaving your desk. The computer does the typing and displaying. The modem makes the call.
 
@@ -49,7 +49,7 @@ On a real Commodore, use the **user port**, not the round serial socket for the 
 
 ## A tour of the screen
 
-The blue border surrounds a black screen. The first 24 rows belong to the terminal. The last row, in yellow, belongs to you. It normally looks like this:
+A three-note chord welcomes you when the program starts. The blue border surrounds a black screen. The first 24 rows belong to the terminal. The last row, in yellow, belongs to you. It normally looks like this:
 
 ```text
 300   F1 Dial F3 AT F5 Settings F7 Help
@@ -100,6 +100,7 @@ Press **F5** to open the Settings screen. The highlighted row shows where you ar
    > Baud rate               300
      Local echo              Off
      Automatic line feed     Off
+     Sound effects           On
 
      Wi-Fi modem setup...
 
@@ -111,14 +112,14 @@ Press **F5** to open the Settings screen. The highlighted row shows where you ar
 ```
 
 1. Use the **vertical CRSR** key to move down. Hold **SHIFT** with it to move up. Moving up from the first row takes you straight to **Cancel**.
-2. On any of the first three rows, press **horizontal CRSR** or **RETURN** to switch between the two choices. You can change several rows in one visit.
+2. On any of the first four rows, press **horizontal CRSR** or **RETURN** to switch between the two choices. You can change several rows in one visit.
 3. Highlight **Apply changes** and press **RETURN** to use the displayed values for this session. Or choose **Cancel** and press **RETURN**, or simply press **RUN/STOP**, to discard your edits. The old letter shortcuts are no longer used.
 
 The terminal keeps receiving while the menu is open. When you return, you’ll see the latest screen, not a frozen copy. If you’re reading a long bulletin, pause at the board’s page prompt first. **Wi-Fi modem setup** is a separate action. Apply any pending changes and reopen F5 before starting it.
 
 #### Baud rate
 
-The program starts at **300 baud**. On the first row, press **RETURN** to display **1200**. Move down four rows to **Apply changes** and press **RETURN**. When the speed changes, the program closes and reopens the serial channel. This changes the Commodore, not the modem. Arrange for both to use the same speed before pressing F3. Don’t switch speeds during a call.
+The program starts at **300 baud**. On the first row, press **RETURN** to display **1200**. Move down five rows to **Apply changes** and press **RETURN**. When the speed changes, the program closes and reopens the serial channel. This changes the Commodore, not the modem. Arrange for both to use the same speed before pressing F3. Don’t switch speeds during a call.
 
 A call can be quite readable at 300. At 1200 a long message arrives about four times as fast, but elaborate moving displays can tax the Commodore. If letters disappear during a busy screen, try 300 at both ends and ask the board for plain text.
 
@@ -133,6 +134,20 @@ If your typing is invisible at an ordinary command prompt but the board answers 
 Think of a typewriter. A **carriage return** (CR) takes you back to the left margin. A **line feed** (LF) rolls the paper up one line. Some boards send both. Others send only CR, so that each line prints over the one before it.
 
 In **F5**, set **Automatic line feed** to **On** and choose **Apply changes** to make a received CR move down a line as well. If you now see a blank line between every two lines, switch it off again. Automatic LF starts **off** and doesn’t change what your RETURN key sends.
+
+#### Sound effects
+
+Your Commodore’s SID sound chip plays a short chord at startup. Press **F5**, move down three rows to **Sound effects**, and press **RETURN** to switch between **On** and **Off**. Select **Apply changes**. Turning sound off silences all cues, including the board’s bell. **Cancel** keeps the previous setting. Sound starts on each time you run the program.
+
+| Sound | What happened |
+|---|---|
+| A bright **Ding!** | The board sent a bell character (ASCII 7), the F3 modem test succeeded, or you applied settings with sound on. |
+| A short tick | You opened Settings or cleared the terminal with F6. |
+| Two notes together | F1 or F2 sent a dial command. Wait for `CONNECT` before signing on. |
+| A low note | F4 sent the hang-up command. Check the modem’s reply. |
+| A low, rough tone | The modem test failed or timed out, or an Internet dialing entry was rejected. Read the yellow line. |
+
+The SID lets each note fade on its own while the Commodore continues to check the keyboard and serial port. A board may ring the bell to call your attention to a prompt. Several bell characters arriving together may sound like a single ding.
 
 #### Wi-Fi modem setup
 
@@ -305,7 +320,7 @@ Hold SHIFT with an odd-numbered function key for the even number beside it.
 | F2 | Dial a telephone number with ATDT. |
 | F3 | Test the modem. |
 | F4 | Send the Hayes escape sequence and ATH0 with pauses. |
-| F5 | Settings: CRSR up/down selects a row. Left/right changes a value. RETURN selects an action. Choose Apply changes or press RUN/STOP to cancel. |
+| F5 | Settings, including sound effects: CRSR up/down selects a row. Left/right changes a value. RETURN selects an action. Choose Apply changes or press RUN/STOP to cancel. |
 | F6 | Clear the screen and reset the terminal. |
 | F7 | Read the two-line key guide, one keypress at a time. |
 | F8 | Quit to BASIC. Press Y to confirm. Hang up first. |

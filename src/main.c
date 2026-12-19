@@ -5,6 +5,7 @@
 #include <conio.h>
 #include "term.h"
 #include "serial.h"
+#include "sound.h"
 #include "internet.h"
 #include "wifi.h"
 #include "display.h"
@@ -18,6 +19,7 @@ static InternetDial dial = {{0},{2,'2','3'},{4,'A','T','D','T'}};
 static unsigned char cmd[256], phone[36], setup[66];
 static const unsigned char rates[] = {6,8}; /* KERNAL 300/1200 */
 static unsigned char rate, echo, ready, testing, in_menu;
+static unsigned char audio=1;
 static WifiReply reply;
 static clock_t started;
 static unsigned char *cursor_cell;
@@ -73,7 +75,7 @@ static void draw(void)
         cursor_cell=VIDEO+term.row*40+term.col;
         *cursor_cell ^= 128;
     }
-    term.bells=0;
+
 }
 static void receive(void)
 {
@@ -84,12 +86,15 @@ static void receive(void)
         term_putc(&term,c);
         if (testing && (result=wifi_reply(&reply,c))!=0) {
             testing=0;
+            sound_play(result>0 ? DING : ALERT_TONE);
             line(result>0 ? "Modem OK - F7 Help" : "Modem ERROR - check settings");
         }
     }
+    if (term.bells) { sound_play(DING); term.bells=0; }
     if (count && !in_menu) draw();
     if (testing && clock()-started >= 3*CLOCKS_PER_SEC) {
         testing=0;
+        sound_play(ALERT_TONE);
         line("No OK - check modem and speed");
     }
 }
@@ -123,18 +128,20 @@ static void internet(void)
     if (!edit("Host: ",dial.host,127) || !edit("Port: ",dial.port,5) ||
         !edit("Dial prefix: ",dial.prefix,31)) return;
     err=internet_command(&dial,cmd);
-    if (err) { line(err); wait_key(); return; }
+    if (err) { sound_play(ALERT_TONE); line(err); wait_key(); return; }
+    if (ready) sound_play(DIAL_TONE);
     serial_write(cmd+1,cmd[0]);
 }
-enum { BAUD, ECHO, FEED, WIFI, APPLY, CANCEL, ITEM_COUNT };
-static const unsigned char rows[] = {6,8,10,13,16,18};
+enum { BAUD, ECHO, FEED, AUDIO, WIFI, APPLY, CANCEL, ITEM_COUNT };
+static const unsigned char rows[] = {6,8,10,12,14,17,19};
 static const char *const labels[] = {
-    "Baud rate", "Local echo", "Automatic line feed",
+    "Baud rate", "Local echo", "Automatic line feed", "Sound effects",
     "Wi-Fi modem setup...", "Apply changes", "Cancel"
 };
 static const char *const hints[] = {
     "Match the modem. Hang up first.", "Show your typing on this screen.",
-    "Move down after a carriage return.", "Hang up first. Turn local echo off.",
+    "Move down after a carriage return.",
+    "Play sounds and terminal bells.", "Hang up first. Turn local echo off.",
     "Use these settings for this session.", "Keep the previous settings."
 };
 static void menu_text(unsigned char row, unsigned char column, const char *s)
@@ -156,8 +163,10 @@ static void menu_item(unsigned char i, const unsigned char *values, unsigned cha
 }
 static void settings(void)
 {
-    unsigned char values[3], i, k, old, selected=BAUD;
+    unsigned char values[WIFI], i, k, old, selected=BAUD;
     values[BAUD]=rate; values[ECHO]=echo; values[FEED]=term.autoLF;
+    values[AUDIO]=audio;
+    sound_play(TICK);
     in_menu=1;
     cursor_cell=0;
     memset(VIDEO,32,960);
@@ -179,7 +188,7 @@ static void settings(void)
             if (selected==CANCEL) break;
             if (selected==WIFI) {
                 if (values[ECHO]) { line("Turn local echo off first."); continue; }
-                if (values[BAUD]!=rate || values[ECHO]!=echo || values[FEED]!=term.autoLF || !ready) {
+                if (values[BAUD]!=rate || values[ECHO]!=echo || values[FEED]!=term.autoLF || values[AUDIO]!=audio || !ready) {
                     line("Apply changes first, then reopen F5."); continue;
                 }
                 memcpy(setup+1,"AT+CONFIG",9); setup[0]=9;
@@ -196,6 +205,7 @@ static void settings(void)
                         line("Port error. Retry or cancel."); continue;
                     }
                 }
+                audio=values[AUDIO]; sound_enable(audio); sound_play(DING);
                 rate=values[BAUD]; echo=values[ECHO]; term.autoLF=values[FEED];
                 break;
             }
@@ -245,12 +255,14 @@ int main(void)
         "SHIFT selects even function keys.\r\n"
         "RUN/STOP cancels a prompt.\r\n\r\n");
     ready=serial_open(rates[rate]); draw(); status();
+    sound_enable(audio); sound_play(START_CHIME);
     for (;;) {
         k=wait_key();
         if (k<CH_F1 || k>CH_F8) { keyboard(k); continue; }
         testing=0;
         if (k==CH_F1) internet();
         if (k==CH_F2 && edit("Phone: ",phone,34) && phone[0]) {
+            if (ready) sound_play(DIAL_TONE);
             send_text("ATDT"); serial_write(phone+1,phone[0]); send_text("\r");
         }
         if (k==CH_F3) {
@@ -259,9 +271,10 @@ int main(void)
         }
         if (k==CH_F4) {
             line("Hanging up..."); pause_link(); send_text("+++"); pause_link(); send_text("ATH0\r");
+            if (ready) sound_play(HANG_TONE);
         }
         if (k==CH_F5) settings();
-        if (k==CH_F6) { term_reset(&term); draw(); }
+        if (k==CH_F6) { sound_play(TICK); term_reset(&term); draw(); }
         if (k==CH_F7) {
             line("1 BBS 2 Phone 3 Test 4 Hang 5 Settings"); wait_key();
             line("6 Clear 8 Quit  Left arrow ESC  DEL BS"); wait_key();
@@ -269,6 +282,7 @@ int main(void)
         if (k==CH_F8) { line("Quit to BASIC? Y/N"); if (key_ascii(wait_key())=='y') break; }
         status();
     }
+    sound_enable(0);
     serial_close(); REG(0x291)=lock; REG(0xd018)=oldfont;
     REG(0xd020)=border; REG(0xd021)=bg; clrscr();
     return 0;

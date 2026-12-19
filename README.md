@@ -1,5 +1,5 @@
 # CommodoreOnline!
- 
+
 A **NEW** terminal program for the Commodore 64 that allows you to connect to a BBS using either a telephone line or a WiFi modem emulator. See [Manual.md](Manual.md) for loading, and more instructions...
 
 This is a 40-column ASCII terminal, not a native PETSCII graphics client. VT100 cursor movement, screen editing, inverse video and simplified PC line art are supported.
