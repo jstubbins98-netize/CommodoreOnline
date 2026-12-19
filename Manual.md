@@ -1,4 +1,4 @@
-# commodoreOnline! • A Commodore 64 User’s Manual
+# commodoreOnline! User’s Manual
 
 With your Commodore 64, a suitable modem and a bulletin board address, you can read the club notices without leaving your desk. The computer does the typing and displaying. The modem makes the call.
 
