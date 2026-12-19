@@ -1,4 +1,4 @@
-# commodoreOnline!
+# CommodoreOnline!
  
 A **NEW** terminal program for the Commodore 64 that allows you to connect to a BBS using either a telephone line or a WiFi modem emulator. See [Manual.md](Manual.md) for loading, and more instructions...
 
