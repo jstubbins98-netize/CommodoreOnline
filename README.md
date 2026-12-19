@@ -1,10 +1,8 @@
 # commodoreOnline!
+ 
+A new terminal program for the Commodore 64 that allows you to connect to a BBS using either a telephone line or a WiFi modem emulator. See [Manual.md](Manual.md) for loading, serial hardware and keys.
 
-A native 6502 port of MacOnline! for the stock Commodore 64. See [Manual.md](Manual.md) for loading, serial hardware and keys. This directory builds independently of the Macintosh sources.
-
-The port adapts the original terminal parser, Internet dial validator and Wi-Fi command routines. The C64 front end uses direct screen RAM, the mixed-case character ROM, and KERNAL device 2. The linker reserves the two RS-232 buffer pages below $A000. The PRG starts at $0801 with a BASIC SYS stub. Use a standard memory configuration.
-
-This is a 40-column ASCII terminal, not a native PETSCII graphics client. VT100 cursor movement, screen editing, inverse video and simplified PC line art are supported. The Mac menus, disk capture, clipboard, persistent preferences, some character glyphs and 80-column presentation are not reproduced. No native TCP stack is included.
+This is a 40-column ASCII terminal, not a native PETSCII graphics client. VT100 cursor movement, screen editing, inverse video and simplified PC line art are supported.
 
 ## Build
 
